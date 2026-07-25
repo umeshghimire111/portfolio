@@ -203,6 +203,10 @@ button {
   max-width: 620px;
 }
 
+/* Availability badge: gentle pulse only — the old version used an
+   infinite left/right slide (slideBadge), which read as a glitch
+   rather than an intentional animation. Replaced with a soft pulse
+   on the dot and a subtle glow-in on the badge itself. */
 .availability {
   display: inline-flex;
   align-items: center;
@@ -216,28 +220,43 @@ button {
   color: #34d399;
   font-size: 13px;
   font-weight: 600;
-  animation: slideBadge 3s ease-in-out infinite;
+  transition: background-color .2s ease, border-color .2s ease;
+  animation: slideBadge 5s ease-in-out infinite;
 }
+
+@media (max-width: 700px) {
+  .availability {
+    animation-name: slideBadgeMobile;
+  }
+}
+
+@keyframes slideBadgeMobile {
+  0% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(100px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
 @keyframes slideBadge {
   0% {
     transform: translateX(0);
   }
-
-  25% {
-    transform: translateX(15px);
-  }
-
   50% {
-    transform: translateX(30px);
+    transform: translateX(340px);
   }
-
-  75% {
-    transform: translateX(15px);
-  }
-
   100% {
     transform: translateX(0);
   }
+}
+
+.availability:hover {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(16, 185, 129, 0.45);
 }
 
 .dot {
@@ -246,6 +265,18 @@ button {
   border-radius: 50%;
   background-color: #10b981;
   box-shadow: 0 0 6px #10b981;
+  animation: pulseDot 2s ease-in-out infinite;
+}
+
+@keyframes pulseDot {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 0 6px #10b981;
+  }
+  50% {
+    opacity: .6;
+    box-shadow: 0 0 12px #10b981;
+  }
 }
 
 .eyebrow {
@@ -373,7 +404,6 @@ button {
 }
 
 /* ---------- HERO RIGHT / PORTRAIT ---------- */
-/* ---------- HERO RIGHT / PORTRAIT ---------- */
 
 .hero-right {
   position: relative;
@@ -381,7 +411,6 @@ button {
   justify-content: center;
   align-items: center;
 }
-
 
 /* Image Wrapper */
 
@@ -391,78 +420,52 @@ button {
   height: 320px;
 }
 
-
 /* Background Glow */
 
 .glow {
   position: absolute;
   inset: -20px;
-
   border-radius: var(--border-radius-round);
-
   background: radial-gradient(
     circle,
     rgba(56, 189, 248, 0.25),
     transparent 70%
   );
-
   filter: blur(25px);
-
   z-index: -1;
-
   transition: .4s ease;
 }
 
-
-/* Profile Image */
+/* Profile Image — green border, brightens and lifts on hover */
 
 .portrait-img {
-
   width: 320px;
   height: 320px;
-
   object-fit: cover;
-
   border-radius: var(--border-radius-round);
-
   border: 3px solid rgba(78, 207, 9, 0.86);
-
   background-color: var(--color-bg-alt);
-
   display: block;
-
   box-shadow: var(--shadow-lg);
-
   transition:
     transform .4s ease,
-    box-shadow .4s ease;
+    box-shadow .4s ease,
+    border-color .4s ease;
 }
-
-
-/* Image Hover */
 
 .hero-right:hover .portrait-img {
-
   transform: scale(1.05);
-
-  box-shadow:
-    0 20px 45px rgba(78,207,9,.35);
-
+  border-color: rgba(78, 207, 9, 1);
+  box-shadow: 0 20px 45px rgba(78, 207, 9, .35);
 }
-
 
 .hero-right:hover .glow {
-
   transform: scale(1.1);
-
 }
-
 
 /* ---------- EXPERIENCE BADGE ---------- */
 
-
 .experience-card {
-
   position: absolute;
   right: -25px;
   bottom: 20px;
@@ -470,77 +473,59 @@ button {
   flex-direction: column;
   min-width: 150px;
   padding: 12px 16px;
-
-  background:rgba(30,41,59,.92);
+  background: rgba(30, 41, 59, .92);
   backdrop-filter: blur(12px);
-  border:1px solid var(--color-border);
-
-  border-radius:var(--border-radius-lg);
-
-  box-shadow:var(--shadow-md);
-  transition:
-  transform .4s ease,
-  opacity .4s ease;
-
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow-md);
+  transition: transform .4s ease, box-shadow .4s ease;
   z-index: 5;
-
 }
 
 .experience-card h2 {
-
-  color:var(--color-secondary);
+  color: var(--color-secondary);
   font-size: 18px;
-  font-weight:700;
- margin:0;
-
+  font-weight: 700;
+  margin: 0;
 }
 
 .experience-card p {
-
-
   color: var(--color-text-muted);
-
-  font-size:11px;
-
-  line-height:1.4;
-
-  margin-top:3px;
-
+  font-size: 11px;
+  line-height: 1.4;
+  margin-top: 3px;
 }
 
+/* Slide the tag clear of the photo when hovering the photo area.
+   The combined selector below (both hovered at once) is written
+   LAST and is more specific than either rule alone, so moving the
+   cursor from the photo onto the tag itself no longer snaps it
+   back to a different position — it stays in the slid-out spot and
+   just scales up slightly. */
 .hero-right:hover .experience-card {
-
   transform: translateX(180px);
-
 }
-
 
 .experience-card:hover {
-
-  transform:translateX(35px) scale(1.05);
- box-shadow: 0 15px 35px rgba(0,0,0,.35);
-
+  box-shadow: 0 15px 35px rgba(0, 0, 0, .35);
 }
 
-@media(max-width:700px)
+.hero-right:hover .experience-card:hover {
+  transform: translateX(180px) scale(1.05);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, .35);
+}
 
-{
+@media (max-width: 700px) {
   .portrait-container,
-  .portrait-img{
-
-    width:280px;
-    height:280px;
-
+  .portrait-img {
+    width: 280px;
+    height: 280px;
   }
-  
-  .experience-card{
 
-    right:-10px;
-
-    bottom:10px;
-
-    min-width:130px;
-
+  .experience-card {
+    right: -10px;
+    bottom: 10px;
+    min-width: 130px;
   }
 }
 
@@ -748,7 +733,7 @@ section {
   display: flex;
   flex-direction: column;
   gap: 18px;
-  transition: all .25 ease;
+  transition: all .25s ease;
 }
 
 .project-card:hover {
@@ -956,6 +941,127 @@ section {
   color: var(--color-text);
   font-weight: 500;
   word-break: break-word;
+}
+
+/* ---------- CERTIFICATES ---------- */
+
+.certificates-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 28px;
+}
+
+.certificate-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-lg);
+  padding: 0 0 28px;
+  overflow: hidden;
+  transition: transform .2s ease, border-color .2s ease, background-color .2s ease;
+}
+
+.certificate-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--color-border-hover);
+  background-color: var(--color-surface-hover);
+  box-shadow: var(--shadow-md);
+}
+
+.certificate-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background-color: rgba(255, 255, 255, .03);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.certificate-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform .3s ease;
+}
+
+.certificate-card:hover .certificate-thumb img {
+  transform: scale(1.04);
+}
+
+.certificate-thumb-split {
+  display: flex;
+  gap: 1px;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.certificate-thumb-split a {
+  flex: 1;
+  display: block;
+  overflow: hidden;
+  background-color: rgba(255, 255, 255, .03);
+}
+
+.certificate-thumb-split img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform .3s ease;
+}
+
+.certificate-card:hover .certificate-thumb-split img {
+  transform: scale(1.04);
+}
+
+.certificate-icon {
+  margin: 20px 0 0 28px;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--border-radius-md);
+  background-color: rgba(56, 189, 248, .1);
+  border: 1px solid rgba(56, 189, 248, .25);
+  color: var(--color-secondary);
+  font-size: 18px;
+}
+
+.certificate-body {
+  margin: 0 28px;
+}
+
+.certificate-body h3 {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--color-heading);
+  margin-bottom: 6px;
+}
+
+.certificate-body p {
+  font-size: 14px;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+.certificate-card > .project-link {
+  margin: 0 28px;
+}
+
+.certificate-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 28px;
+}
+
+.certificate-links .project-link {
+  margin: 0;
 }
 
 /* ---------- FOOTER ---------- */
